@@ -1,0 +1,8 @@
+# Temporary UI backup (local only)
+.ui-backup/
+
+# OS / editor files
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
