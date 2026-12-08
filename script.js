@@ -31,9 +31,10 @@
 
   const STORAGE = {
     theme: "convertly-theme",
-    caseText: "convertly-case-text",
-    number: "convertly-number",
   };
+
+  // Old keys from the previous auto-save feature (cleared on load).
+  const LEGACY_KEYS = ["convertly-case-text", "convertly-number"];
 
   /* ----------------------------------------------------------
      Theme (light / dark)
@@ -199,7 +200,6 @@
     if (fn) {
       caseInput.value = fn(caseInput.value);
       updateCounters();
-      saveCaseText();
     }
   });
 
@@ -238,7 +238,6 @@
   clearCase.addEventListener("click", function () {
     caseInput.value = "";
     updateCounters();
-    saveCaseText();
     caseInput.focus();
   });
 
@@ -250,7 +249,6 @@
       .replace(/\n[ \t]+/g, "\n")
       .trim();
     updateCounters();
-    saveCaseText();
   });
 
   /* ----------------------------------------------------------
@@ -373,40 +371,23 @@
     numberInput.value = "";
     numberOutput.innerHTML = "";
     numberError.textContent = "";
-    localStorage.removeItem(STORAGE.number);
     numberInput.focus();
   });
 
   /* ----------------------------------------------------------
-     Persistence (localStorage)
+     Input handlers (no text/number persistence)
      ---------------------------------------------------------- */
-  function saveCaseText() {
-    localStorage.setItem(STORAGE.caseText, caseInput.value);
-  }
-
-  caseInput.addEventListener("input", function () {
-    updateCounters();
-    saveCaseText();
-  });
-
-  numberInput.addEventListener("input", saveNumber);
-
-  function saveNumber() {
-    localStorage.setItem(STORAGE.number, numberInput.value);
-  }
-
-  function restoreSaved() {
-    const savedCase = localStorage.getItem(STORAGE.caseText);
-    if (savedCase) caseInput.value = savedCase;
-
-    const savedNumber = localStorage.getItem(STORAGE.number);
-    if (savedNumber) numberInput.value = savedNumber;
-  }
+  caseInput.addEventListener("input", updateCounters);
 
   /* ----------------------------------------------------------
      Init
      ---------------------------------------------------------- */
   initTheme();
-  restoreSaved();
+
+  // Clear any values saved by the old auto-save feature.
+  LEGACY_KEYS.forEach(function (key) {
+    localStorage.removeItem(key);
+  });
+
   updateCounters();
 })();
